@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GWX — Greenwitch University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<script src="https://cdn.plot.ly/plotly-3.5.0.min.js" charset="utf-8"></script>
+<script src="/static/campus.js"></script>
+<style>
+/* ══════════════════════════════════════════════
+   GWX PORTAL — NFT DARK MARKETPLACE STYLE v4
+══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050816;--bg2:#0A0F2A;--bg3:#0F1535;--card:rgba(15,21,53,.75);
+  --violet:#7B5EA7;--violet2:#9B6FFF;--violet3:#C084FC;--cyan:#06B6D4;--cyan2:#22D3EE;
+  --pink:#EC4899;--pink2:#F472B6;--gold:#F59E0B;--gold2:#FCD34D;--green:#10B981;--green2:#34D399;
+  --white:#FFFFFF;--text:#E2E8FF;--text2:#94A3B8;--text3:#64748B;
+  --border:rgba(123,94,167,.3);--border2:rgba(6,182,212,.2);
+  --glow:0 0 30px rgba(123,94,167,.4);--glow2:0 0 20px rgba(6,182,212,.3);
+  --r:16px;--r2:12px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--violet);border-radius:3px}
+a{color:var(--cyan);text-decoration:none}
+img{display:block;max-width:100%}
+button{cursor:pointer;font-family:'Space Grotesk',sans-serif}
+
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;opacity:.35;animation:orbFloat 8s ease-in-out infinite alternate}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,#7B2FBE,transparent);top:-150px;left:-150px}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,#0891B2,transparent);bottom:-100px;right:-100px;animation-delay:3s}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,#DB2777,transparent);top:40%;left:60%;animation-delay:5s}
+@keyframes orbFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,20px) scale(1.05)}}
+
+#navbar{position:fixed;top:0;left:0;right:0;z-index:900;height:72px;background:rgba(5,8,22,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2.5rem;gap:0}
+.nav-brand{display:flex;align-items:center;gap:.75rem;margin-right:auto;cursor:pointer}
+.nav-logo{width:38px;height:38px;background:linear-gradient(135deg,var(--violet2),var(--cyan));border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.9rem;font-weight:700;color:#fff;box-shadow:var(--glow)}
+.nav-name{font-size:1.1rem;font-weight:700;background:linear-gradient(90deg,var(--violet3),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-tag{font-size:.6rem;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-top:-2px}
+.nav-links{display:flex;gap:.25rem;align-items:center}
+.nav-link{padding:.5rem 1.1rem;border-radius:8px;font-size:.85rem;font-weight:500;color:var(--text2);border:none;background:transparent;transition:all .2s;position:relative}
+.nav-link:hover{color:var(--white);background:rgba(123,94,167,.15)}
+.nav-link.act{color:var(--violet3);background:rgba(123,94,167,.2)}
+.nav-link.act::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:60%;height:2px;background:linear-gradient(90deg,var(--violet2),var(--cyan));border-radius:2px}
+.nav-right{display:flex;align-items:center;gap:.75rem;margin-left:1rem}
+.btn-ghost{padding:.5rem 1.25rem;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:.82rem;font-weight:500;transition:all .2s}
+.btn-ghost:hover{border-color:var(--violet2);color:var(--white)}
+.btn-grad{padding:.5rem 1.4rem;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;font-size:.82rem;font-weight:600;box-shadow:0 4px 15px rgba(123,94,167,.4);transition:all .2s}
+.btn-grad:hover{transform:translateY(-1px);box-shadow:0 6px 25px rgba(123,94,167,.5)}
+#admin-badge{display:none;align-items:center;gap:.5rem;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--cyan2);background:rgba(6,182,212,.1);border:1px solid rgba(6,182,212,.3);padding:.3rem .8rem;border-radius:20px}
+
+#app{padding-top:72px;position:relative;z-index:1}
+.page{display:none}
+.page.active{display:block;animation:pageIn .4s cubic-bezier(.4,0,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{position:relative;min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:5rem 5rem 3rem;gap:3rem;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(123,94,167,.15) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(6,182,212,.1) 0%,transparent 50%)}
+.hero-left{position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(123,94,167,.15);border:1px solid var(--border);padding:.35rem 1rem;border-radius:20px;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--violet3);margin-bottom:1.5rem}
+.hero-badge::before{content:'●';font-size:.5rem;color:var(--green2);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-h{font-size:clamp(3rem,5.5vw,5.5rem);font-weight:700;line-height:1.05;letter-spacing:-.03em;margin-bottom:1.25rem}
+.hero-h .grad{background:linear-gradient(135deg,var(--violet3),var(--cyan2),var(--pink2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;font-weight:300;color:var(--text2);max-width:420px;line-height:1.75;margin-bottom:2.25rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.btn-primary{padding:.85rem 2rem;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;font-size:.92rem;font-weight:600;display:inline-flex;align-items:center;gap:.6rem;box-shadow:0 8px 25px rgba(123,94,167,.45);transition:all .25s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(123,94,167,.55)}
+.btn-outline{padding:.85rem 2rem;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-size:.92rem;font-weight:500;display:inline-flex;align-items:center;gap:.6rem;transition:all .25s;backdrop-filter:blur(8px)}
+.btn-outline:hover{border-color:var(--cyan2);background:rgba(6,182,212,.08)}
+.hero-stats{display:flex;gap:2.5rem;padding:1.5rem 2rem;background:rgba(15,21,53,.6);border:1px solid var(--border);border-radius:var(--r);backdrop-filter:blur(16px);width:fit-content}
+.hstat-n{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--violet3),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.hstat-l{font-size:.7rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-top:.25rem}
+.hstat-div{width:1px;background:var(--border);align-self:stretch}
+
+.hero-right{position:relative;z-index:1}
+.hero-img-card{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--glow),0 40px 80px rgba(0,0,0,.5)}
+.hero-img-card img{width:100%;height:480px;object-fit:cover;filter:brightness(.85) saturate(1.1)}
+.hero-img-card::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(5,8,22,.8) 100%)}
+.hero-img-tag{position:absolute;bottom:1.25rem;left:1.25rem;z-index:2;background:rgba(5,8,22,.7);backdrop-filter:blur(12px);border:1px solid var(--border);border-radius:10px;padding:.65rem 1rem}
+.hero-img-tag-title{font-size:.9rem;font-weight:600;color:var(--white)}
+.hero-img-tag-sub{font-size:.7rem;color:var(--text2);margin-top:.1rem}
+.hero-img-live{position:absolute;top:1.25rem;right:1.25rem;z-index:2;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);border-radius:20px;padding:.3rem .75rem;font-size:.65rem;font-weight:700;color:var(--green2);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:.4rem}
+.hero-img-live::before{content:'●';font-size:.45rem;animation:blink 1.5s infinite}
+
+.marquee-section{padding:.75rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(123,94,167,.05);overflow:hidden}
+.marquee-track{display:flex;width:max-content;animation:mq 25s linear infinite}
+.mq-item{display:flex;align-items:center;gap:1.25rem;padding:0 2.5rem;font-size:.75rem;font-weight:500;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.mq-dot{width:5px;height:5px;border-radius:50%;background:var(--violet2)}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+.section{padding:5rem 0;position:relative}
+.container{max-width:1200px;margin:0 auto;padding:0 2.5rem}
+.sec-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(123,94,167,.12);border:1px solid var(--border);padding:.3rem .9rem;border-radius:20px;font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--violet3);margin-bottom:.75rem}
+.sec-h{font-size:clamp(2rem,3.5vw,3rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--white);margin-bottom:.5rem}
+.sec-h .grad{background:linear-gradient(90deg,var(--violet3),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sec-sub{font-size:.92rem;color:var(--text2);max-width:480px;font-weight:300}
+
+.events-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+.ecard{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;backdrop-filter:blur(16px);transition:all .3s;cursor:pointer;position:relative}
+.ecard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(123,94,167,.08),transparent);opacity:0;transition:opacity .3s}
+.ecard:hover{transform:translateY(-6px);border-color:var(--violet2);box-shadow:var(--glow),0 20px 40px rgba(0,0,0,.4)}
+.ecard:hover::before{opacity:1}
+.ecard-glow-bar{height:3px;width:100%}
+.ecard-img{height:160px;overflow:hidden;position:relative}
+.ecard-img-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.ecard-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(10,15,42,.9))}
+.ecard-body{padding:1.25rem}
+.ecard-cat{font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--violet3);margin-bottom:.4rem}
+.ecard-name{font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:.4rem;line-height:1.25}
+.ecard-desc{font-size:.8rem;color:var(--text2);line-height:1.55;margin-bottom:.85rem}
+.ecard-meta{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.ecard-meta-row{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--text3)}
+.ecard-foot{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.25rem;background:rgba(5,8,22,.4);border-top:1px solid var(--border)}
+.seat-badge{display:flex;align-items:center;gap:.35rem;padding:.22rem .65rem;border-radius:20px;font-size:.65rem;font-weight:700;letter-spacing:.06em;border:1px solid}
+.seat-badge.open{color:var(--green2);border-color:rgba(52,211,153,.3);background:rgba(16,185,129,.1)}
+.seat-badge.almost{color:var(--gold2);border-color:rgba(252,211,77,.3);background:rgba(245,158,11,.1)}
+.seat-badge.full{color:var(--pink2);border-color:rgba(244,114,182,.3);background:rgba(236,72,153,.1)}
+.seat-badge::before{content:'●';font-size:.4rem}
+.ecard-btn{padding:.4rem 1rem;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;font-size:.72rem;font-weight:600;transition:all .2s}
+.ecard-btn:hover{transform:scale(1.03);box-shadow:0 4px 15px rgba(123,94,167,.4)}
+
+.features-section{background:linear-gradient(to bottom,transparent,rgba(123,94,167,.06),transparent);padding:5rem 0}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+.feat-cell{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:2rem;backdrop-filter:blur(12px);transition:all .3s;position:relative;overflow:hidden}
+.feat-cell::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--violet2),var(--cyan));opacity:0;transition:opacity .3s}
+.feat-cell:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:var(--glow2)}
+.feat-cell:hover::after{opacity:1}
+.feat-ico{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(123,94,167,.3),rgba(6,182,212,.2));border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.1rem}
+.feat-t{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.45rem}
+.feat-d{font-size:.82rem;color:var(--text2);line-height:1.65}
+
+.stats-band{padding:4rem 0;background:linear-gradient(135deg,rgba(123,94,167,.1),rgba(6,182,212,.05));border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats-row{display:flex;justify-content:space-around;flex-wrap:wrap;gap:2rem}
+.stat-item{text-align:center}
+.stat-n{font-size:3rem;font-weight:700;background:linear-gradient(135deg,var(--violet3),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.stat-l{font-size:.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-top:.4rem}
+
+.cta-wrap{background:linear-gradient(135deg,rgba(123,94,167,.2),rgba(6,182,212,.1));border:1px solid var(--border);border-radius:24px;padding:4rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;position:relative;overflow:hidden;margin:2rem 0 5rem}
+.cta-wrap::before{content:'GWX';position:absolute;right:-2rem;top:50%;transform:translateY(-50%);font-size:14rem;font-weight:700;color:rgba(123,94,167,.05);pointer-events:none;letter-spacing:-.05em;user-select:none}
+.cta-t{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;letter-spacing:-.02em;color:var(--white);line-height:1.2}
+.cta-s{font-size:.9rem;color:var(--text2);margin-top:.5rem;font-weight:300}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.footer-brand{font-size:1rem;font-weight:700;background:linear-gradient(90deg,var(--violet3),var(--cyan2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.footer-copy{font-size:.72rem;color:var(--text3)}
+
+/* REGISTER */
+.reg-wrap{max-width:1100px;margin:2.5rem auto;padding:0 2.5rem}
+.reg-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem}
+.glass-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:2rem;backdrop-filter:blur(16px)}
+.pg-kicker{font-size:.65rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--violet3);display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.pg-kicker::before{content:'';width:20px;height:2px;background:linear-gradient(90deg,var(--violet2),var(--cyan))}
+.pg-h{font-size:2rem;font-weight:700;letter-spacing:-.02em;color:var(--white);margin-bottom:.4rem;line-height:1.2}
+.pg-sub{font-size:.85rem;color:var(--text2);margin-bottom:1.75rem;font-weight:300}
+.fsec{font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);padding:.6rem 0 .6rem;border-bottom:1px solid var(--border);margin:1.5rem 0 1rem;display:flex;align-items:center;gap:.5rem}
+.fsec::before{content:'';width:14px;height:2px;background:var(--violet2)}
+.fg{margin-bottom:1rem}
+.flabel{display:block;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.45rem}
+.finput{width:100%;padding:.78rem 1rem;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:.92rem;font-weight:400;outline:none;transition:all .2s}
+.finput::placeholder{color:var(--text3)}
+.finput:focus{border-color:var(--violet2);background:rgba(123,94,167,.08);box-shadow:0 0 0 3px rgba(123,94,167,.15)}
+.finput.err{border-color:var(--pink);box-shadow:0 0 0 3px rgba(236,72,153,.12)}
+.finput option{background:var(--bg3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.ferr{color:var(--pink);font-size:.7rem;margin-top:.3rem;display:flex;align-items:center;gap:.3rem}
+.fhint{color:var(--cyan);font-size:.7rem;margin-top:.3rem}
+.prefill-bar{background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:.65rem 1rem;font-size:.78rem;color:var(--green2);display:flex;align-items:center;gap:.6rem;margin-bottom:1.25rem}
+
+.eo{border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;cursor:pointer;margin-bottom:.5rem;transition:all .2s;display:flex;align-items:flex-start;gap:.85rem;background:rgba(255,255,255,.02)}
+.eo:hover,.eo.sel{border-color:var(--violet2);background:rgba(123,94,167,.12);box-shadow:0 0 15px rgba(123,94,167,.15)}
+.eo input[type=radio]{accent-color:var(--violet2);margin-top:3px;flex-shrink:0}
+.eo-name{font-size:.92rem;font-weight:600;color:var(--white);margin-bottom:.18rem}
+.eo-meta{font-size:.72rem;color:var(--text3)}
+
+.payment-wrap{background:rgba(123,94,167,.08);border:1px solid rgba(123,94,167,.25);border-radius:12px;padding:1.25rem;margin-top:1rem}
+.payment-header{display:flex;align-items:center;gap:.65rem;margin-bottom:1rem}
+.payment-header-ico{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));display:flex;align-items:center;justify-content:center;font-size:1rem}
+.payment-header-t{font-size:.92rem;font-weight:600;color:var(--white)}
+.payment-header-s{font-size:.7rem;color:var(--text3)}
+.payment-methods{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}
+.pm-btn{display:flex;align-items:center;gap:.4rem;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.03);font-size:.72rem;font-weight:600;color:var(--text2);transition:all .2s}
+.pm-btn.active,.pm-btn:hover{border-color:var(--violet2);color:var(--white);background:rgba(123,94,167,.15)}
+.payment-fields{display:none}
+.payment-fields.show{display:block}
+.payment-summary{background:rgba(5,8,22,.5);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-top:1rem}
+.ps-row{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.4rem}
+.ps-row:last-child{border-top:1px solid var(--border);padding-top:.65rem;margin-top:.65rem;font-weight:700;color:var(--white)}
+.ps-label{color:var(--text3)}
+.ps-value{color:var(--text2)}
+.secure-note{display:flex;align-items:center;gap:.45rem;font-size:.68rem;color:var(--text3);margin-top:.65rem;text-align:center;justify-content:center}
+.card-icons{display:flex;gap:.35rem;margin-top:.5rem;flex-wrap:wrap}
+.card-icon{padding:.18rem .55rem;border-radius:4px;background:rgba(255,255,255,.07);border:1px solid var(--border);font-size:.6rem;color:var(--text3);font-weight:600;letter-spacing:.04em}
+
+.submit-btn{width:100%;padding:1rem;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;font-size:.92rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.65rem;margin-top:1.5rem;box-shadow:0 6px 25px rgba(123,94,167,.4);transition:all .3s}
+.submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 35px rgba(123,94,167,.55)}
+.submit-btn:disabled{opacity:.45;cursor:not-allowed}
+.consent-box{display:flex;gap:.75rem;align-items:flex-start;padding:.85rem 1rem;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px}
+.consent-box input{accent-color:var(--violet2);margin-top:2px;flex-shrink:0;transform:scale(1.15)}
+.consent-lbl{font-size:.8rem;color:var(--text2);line-height:1.6}
+
+.side-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;backdrop-filter:blur(16px);margin-bottom:1rem}
+.side-t{font-size:.65rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);padding-bottom:.75rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.side-ev{padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.side-ev:last-child{border:none}
+.side-ev-name{font-size:.88rem;font-weight:600;color:var(--white)}
+.side-ev-meta{font-size:.72rem;color:var(--text3);margin-top:.15rem}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(5,8,22,.85);backdrop-filter:blur(10px);z-index:2000;display:flex;align-items:center;justify-content:center;padding:2rem}
+.modal{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:2.25rem;max-width:480px;width:100%;box-shadow:var(--glow),0 30px 80px rgba(0,0,0,.5);animation:mIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet2),var(--cyan),var(--pink))}
+@keyframes mIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+.modal-t{font-size:1.5rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+.modal-s{font-size:.82rem;color:var(--text2);margin-bottom:1.25rem}
+.modal-body{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;font-size:.84rem;color:var(--text);line-height:1.7;margin-bottom:1.25rem;border-left:3px solid var(--violet2)}
+.modal-acts{display:flex;gap:.75rem;justify-content:flex-end}
+.btn-cancel{padding:.6rem 1.4rem;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text2);font-size:.8rem;font-weight:600;transition:all .2s}
+.btn-cancel:hover{background:rgba(255,255,255,.1)}
+.btn-confirm{padding:.6rem 1.4rem;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;font-size:.8rem;font-weight:700;box-shadow:0 4px 15px rgba(123,94,167,.4);transition:all .2s}
+.btn-confirm:hover{transform:translateY(-1px)}
+.btn-confirm:disabled{opacity:.45;cursor:not-allowed}
+
+/* SUCCESS */
+.success-page{min-height:calc(100vh - 72px);display:flex;align-items:center;justify-content:center;padding:4rem 2rem}
+.scard{max-width:720px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:var(--glow),0 40px 80px rgba(0,0,0,.5);animation:pageIn .45s ease;position:relative}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet2),var(--cyan),var(--pink))}
+.scard-banner{padding:2.5rem;background:linear-gradient(135deg,rgba(123,94,167,.25),rgba(6,182,212,.1));text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.scard-banner::before{content:'✓';position:absolute;font-size:14rem;font-weight:700;color:rgba(123,94,167,.06);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.scard-ico{font-size:3rem;margin-bottom:.75rem}
+.scard-t{font-size:2rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+.scard-s{font-size:.88rem;color:var(--text2)}
+.scard-body{display:grid;grid-template-columns:1fr auto;gap:2rem;padding:2rem}
+.drow{display:flex;gap:.85rem;align-items:center;padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.drow:last-child{border:none}
+.drow-ico{width:34px;height:34px;border-radius:8px;flex-shrink:0;background:rgba(123,94,167,.2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.88rem}
+.drow-lbl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3)}
+.drow-val{font-size:.92rem;font-weight:600;color:var(--white)}
+.qr-panel{text-align:center;padding:.25rem}
+.qr-frame{border:2px solid var(--border);border-radius:12px;padding:1rem;background:rgba(255,255,255,.02);display:inline-block}
+.qr-frame img{width:140px;height:140px;border-radius:6px}
+.qr-lbl{font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-top:.7rem}
+.reg-code{font-family:'Space Mono',monospace;font-size:.8rem;background:rgba(123,94,167,.2);color:var(--violet3);padding:.28rem .65rem;border-radius:6px;display:inline-block;margin-top:.35rem;border:1px solid rgba(123,94,167,.3)}
+.scard-foot{padding:1.25rem 2rem;border-top:1px solid var(--border);background:rgba(5,8,22,.4);display:flex;gap:.75rem;flex-wrap:wrap}
+
+/* ANALYTICS v4 */
+.analytics-wrap{padding:2.5rem;max-width:1400px;margin:0 auto}
+.analytics-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.analytics-title{font-size:2rem;font-weight:700;color:var(--white);letter-spacing:-.02em}
+.analytics-sub{font-size:.78rem;color:var(--text3);margin-top:.3rem}
+.a-acts{display:flex;gap:.6rem;flex-wrap:wrap}
+.abtn{padding:.55rem 1.2rem;border-radius:8px;font-size:.75rem;font-weight:600;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;text-decoration:none}
+.abtn-ghost{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text2)}
+.abtn-ghost:hover{border-color:var(--violet2);color:var(--white)}
+.abtn-primary{background:linear-gradient(135deg,var(--violet),var(--violet2));border:none;color:#fff;box-shadow:0 4px 15px rgba(123,94,167,.3)}
+.abtn-danger{background:linear-gradient(135deg,#DC2626,#EF4444);border:none;color:#fff;box-shadow:0 4px 15px rgba(220,38,38,.3)}
+.abtn-success{background:linear-gradient(135deg,var(--green),var(--green2));border:none;color:#fff;box-shadow:0 4px 15px rgba(16,185,129,.3)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;backdrop-filter:blur(16px);position:relative;overflow:hidden;transition:all .3s}
+.kpi-card:hover{border-color:var(--violet2);transform:translateY(-2px)}
+.kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.kpi-card.blue::after{background:linear-gradient(90deg,var(--violet2),var(--cyan))}
+.kpi-card.pink::after{background:linear-gradient(90deg,var(--pink),var(--pink2))}
+.kpi-card.gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+.kpi-card.green::after{background:linear-gradient(90deg,var(--green),var(--green2))}
+.kpi-ico{font-size:1.5rem;margin-bottom:.5rem}
+.kpi-val{font-size:2.5rem;font-weight:700;color:var(--white);line-height:1;letter-spacing:-.03em}
+.kpi-lbl{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-top:.3rem}
+.kpi-trend{font-size:.72rem;color:var(--green2);margin-top:.35rem;display:flex;align-items:center;gap:.25rem}
+
+.insights-bar{background:linear-gradient(135deg,rgba(123,94,167,.15),rgba(6,182,212,.08));border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;gap:2rem;flex-wrap:wrap;align-items:center}
+.insight-item{display:flex;align-items:center;gap:.6rem}
+.insight-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.insight-val{font-size:1.1rem;font-weight:700;color:var(--white)}
+.insight-lbl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+
+.chart-grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.chart-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;backdrop-filter:blur(16px);position:relative;overflow:hidden}
+.chart-card:hover{border-color:var(--border2)}
+.chart-t{font-size:.65rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);margin-bottom:1.1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.chart-full{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.5rem;backdrop-filter:blur(16px);margin-bottom:1rem}
+
+.three-canvas-wrap{position:relative;border-radius:var(--r2);overflow:hidden;border:1px solid var(--border);background:var(--bg2);min-height:300px}
+.three-canvas-wrap canvas{display:block;width:100%!important}
+
+.bar3d-wrap{display:flex;align-items:flex-end;gap:.6rem;height:200px;padding:0 .5rem;overflow-x:auto}
+.bar3d-item{display:flex;flex-direction:column;align-items:center;gap:.4rem;flex-shrink:0;min-width:48px}
+.bar3d-outer{position:relative;border-radius:6px 6px 0 0;width:40px;background:linear-gradient(to bottom,var(--violet2),var(--violet));box-shadow:0 0 20px rgba(123,94,167,.4);transition:all .8s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.bar3d-outer:hover{filter:brightness(1.25);box-shadow:0 0 30px rgba(123,94,167,.6)}
+.bar3d-outer::before{content:'';position:absolute;top:0;left:0;right:0;height:100%;background:linear-gradient(to bottom,rgba(255,255,255,.15),rgba(255,255,255,.02));border-radius:inherit}
+.bar3d-outer::after{content:'';position:absolute;right:-8px;top:0;bottom:0;width:8px;background:linear-gradient(to left,rgba(123,94,167,.5),var(--violet));clip-path:polygon(0 0,100% 8px,100% 100%,0 100%)}
+.bar3d-val{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--violet3);font-weight:700}
+.bar3d-lbl{font-size:.6rem;color:var(--text3);text-align:center;word-break:break-word;max-width:48px}
+
+.donut-wrap{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.donut-svg{flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:.55rem;flex:1}
+.donut-item{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--text2)}
+.donut-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.donut-pct{margin-left:auto;font-family:'Space Mono',monospace;font-size:.72rem;color:var(--text3)}
+
+.sparkline{width:100%;height:120px}
+
+.trend-tbl{width:100%;border-collapse:collapse}
+.trend-tbl th{text-align:left;padding:.55rem .75rem;font-size:.62rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border)}
+.trend-tbl td{padding:.72rem .75rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.84rem;color:var(--text2)}
+.trend-tbl tr:last-child td{border:none}
+.trend-tbl tr:hover td{background:rgba(123,94,167,.06)}
+.tscore{font-family:'Space Mono',monospace;font-size:.72rem;background:rgba(123,94,167,.2);color:var(--violet3);padding:.12rem .45rem;border-radius:5px}
+.util-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:.3rem}
+.util-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--violet2),var(--cyan))}
+
+.heatmap-wrap{overflow-x:auto}
+.heatmap-tbl{width:100%;border-collapse:collapse;min-width:400px}
+.heatmap-tbl th{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);padding:.4rem .6rem;border-bottom:1px solid var(--border)}
+.heatmap-tbl td{padding:.5rem .6rem;text-align:center;font-family:'Space Mono',monospace;font-size:.75rem;border:1px solid rgba(255,255,255,.03)}
+.hm-cell{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;margin:auto;transition:transform .2s}
+.hm-cell:hover{transform:scale(1.2)}
+
+.gauge-row{display:flex;gap:1rem;justify-content:space-around;flex-wrap:wrap;padding:.5rem 0}
+.gauge-item{text-align:center}
+.gauge-svg{display:block;margin:0 auto}
+.gauge-val{font-size:1.2rem;font-weight:700;color:var(--white);margin-top:.25rem}
+.gauge-lbl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.1em}
+
+.timeline-wrap{padding:.5rem 0}
+.tl-row{display:flex;align-items:flex-start;gap:1rem;margin-bottom:.85rem}
+.tl-dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;margin-top:.1rem}
+.tl-date{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--text3)}
+.tl-title{font-size:.88rem;font-weight:600;color:var(--white);margin:.1rem 0}
+.tl-meta{font-size:.72rem;color:var(--text2)}
+
+.loading{display:flex;align-items:center;justify-content:center;height:160px;gap:.75rem;color:var(--text3);font-size:.82rem}
+.spin{width:24px;height:24px;border:2px solid rgba(123,94,167,.3);border-top-color:var(--violet2);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:4rem 1rem;color:var(--text3)}
+.empty-state .big{font-size:2.5rem;margin-bottom:.75rem;opacity:.4}
+.empty-state p{font-size:.85rem}
+
+/* CREATE EVENT MODAL */
+.create-event-overlay{position:fixed;inset:0;background:rgba(5,8,22,.9);backdrop-filter:blur(12px);z-index:2500;display:none;align-items:center;justify-content:center;padding:2rem;overflow-y:auto}
+.create-event-overlay.show{display:flex}
+.create-event-modal{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);padding:2.5rem;max-width:600px;width:100%;box-shadow:var(--glow),0 30px 80px rgba(0,0,0,.5);animation:mIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;max-height:90vh;overflow-y:auto}
+.create-event-modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--violet2),var(--cyan),var(--green2))}
+.ce-modal-t{font-size:1.6rem;font-weight:700;color:var(--white);margin-bottom:.4rem}
+.ce-modal-s{font-size:.82rem;color:var(--text2);margin-bottom:1.5rem}
+.ce-grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ce-actions{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem}
+
+/* EVENT MANAGEMENT */
+.event-mgmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1rem}
+.event-mgmt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;backdrop-filter:blur(12px);transition:all .3s}
+.event-mgmt-card:hover{border-color:var(--violet2);transform:translateY(-2px)}
+.event-mgmt-name{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.3rem}
+.event-mgmt-meta{font-size:.72rem;color:var(--text3);margin-bottom:.75rem;line-height:1.6}
+.event-mgmt-actions{display:flex;gap:.5rem}
+.event-mgmt-btn{padding:.35rem .8rem;border-radius:6px;font-size:.7rem;font-weight:600;border:none;transition:all .2s}
+.event-mgmt-btn.edit{background:rgba(123,94,167,.2);color:var(--violet3);border:1px solid var(--border)}
+.event-mgmt-btn.edit:hover{background:rgba(123,94,167,.35)}
+.event-mgmt-btn.delete{background:rgba(236,72,153,.15);color:var(--pink2);border:1px solid rgba(236,72,153,.3)}
+.event-mgmt-btn.delete:hover{background:rgba(236,72,153,.25)}
+
+/* LOGIN */
+.login-page{min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr}
+.login-visual{position:relative;overflow:hidden;background:radial-gradient(ellipse at 30% 50%,rgba(123,94,167,.3),transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(6,182,212,.2),transparent 50%);display:flex;align-items:center;justify-content:center;border-right:1px solid var(--border);padding:3rem}
+.login-visual-img{border-radius:20px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--glow),0 30px 60px rgba(0,0,0,.5);max-width:420px;width:100%}
+.login-visual-img img{width:100%;height:360px;object-fit:cover;filter:brightness(.75) saturate(1.2)}
+.login-visual-card{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);background:rgba(5,8,22,.8);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:12px;padding:1rem 1.5rem;min-width:260px}
+.login-panel{padding:4rem;display:flex;flex-direction:column;justify-content:center;background:rgba(10,15,42,.5)}
+.login-logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--violet),var(--violet2));display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:1.2rem;font-weight:700;color:#fff;box-shadow:var(--glow);margin-bottom:2rem}
+.login-h{font-size:2.2rem;font-weight:700;color:var(--white);letter-spacing:-.02em;margin-bottom:.35rem}
+.login-s{font-size:.88rem;color:var(--text2);margin-bottom:2rem;font-weight:300}
+.warn-box{background:rgba(236,72,153,.1);border:1px solid rgba(236,72,153,.3);border-radius:10px;padding:.75rem 1rem;font-size:.78rem;color:var(--pink2);display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem}
+.info-box{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.25);border-radius:10px;padding:.75rem 1rem;font-size:.78rem;color:var(--cyan2);margin-top:1rem;line-height:1.6}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:2rem;right:2rem;z-index:3000;width:320px;display:flex;flex-direction:column;gap:.5rem}
+.toast{padding:.9rem 1.1rem;border-radius:10px;font-size:.78rem;font-weight:500;display:flex;align-items:center;gap:.6rem;backdrop-filter:blur(16px);animation:toastIn .3s ease;border:1px solid}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{background:rgba(16,185,129,.15);border-color:rgba(52,211,153,.3);color:var(--green2)}
+.toast.error{background:rgba(236,72,153,.15);border-color:rgba(244,114,182,.3);color:var(--pink2)}
+.toast.info{background:rgba(123,94,167,.15);border-color:rgba(155,111,255,.3);color:var(--violet3)}
+
+/* Responsive */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;padding:3rem 2rem}
+  .hero-right{display:none}
+  .reg-grid{grid-template-columns:1fr}
+  .login-page{grid-template-columns:1fr}
+  .login-visual{display:none}
+  .events-grid{grid-template-columns:1fr 1fr}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .chart-grid2{grid-template-columns:1fr}
+  .chart-grid3{grid-template-columns:1fr}
+  .scard-body{grid-template-columns:1fr}
+  .ce-grid2{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .events-grid,.feat-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .hero{padding:2rem 1.25rem}
+  .analytics-wrap{padding:1.25rem}
+}
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<nav id="navbar">
+  <div class="nav-brand" onclick="nav('home')">
+    <div class="nav-logo">G</div>
+    <div>
+      <div class="nav-name">Greenwitch</div>
+      <div class="nav-tag">University Events</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link act" id="nb-home" onclick="nav('home')">Home</button>
+    <button class="nav-link" id="nb-register" onclick="nav('register')">Register</button>
+    <button class="nav-link" id="nb-analytics" onclick="nav('analytics')" style="display:none">Analytics</button>
+  </div>
+  <div class="nav-right">
+    <div id="admin-badge">⬡ <span id="admin-name-txt"></span></div>
+    <button class="btn-ghost" id="admin-btn" onclick="nav('login')">Admin Login</button>
+    <button class="btn-grad" onclick="nav('register')">Register Now</button>
+    <button class="btn-ghost" id="logout-btn" onclick="doLogout()" style="display:none">Log Out</button>
+  </div>
+</nav>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<div id="app">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">● Live Portal &nbsp;·&nbsp; Academic Year 2025–26</div>
+      <h1 class="hero-h">Discover &amp; Join<br><span class="grad">Campus Events</span><br>Like Never Before</h1>
+      <p class="hero-sub">Greenwitch University's all-in-one event portal. Browse, register, and get your QR ticket in under 60 seconds.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('ev-section').scrollIntoView({behavior:'smooth'})">⚡ Explore Events</button>
+        <button class="btn-outline" onclick="nav('register')">✎ Register Now</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-n" id="h-events">6</div><div class="hstat-l">Live Events</div></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><div class="hstat-n">1K+</div><div class="hstat-l">Registered</div></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><div class="hstat-n">8</div><div class="hstat-l">Departments</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-img-card">
+        <img id="hero-img" src="" alt="Greenwitch University"/>
+        <div class="hero-img-live">Live</div>
+        <div class="hero-img-tag">
+          <div class="hero-img-tag-title">Greenwitch University</div>
+          <div class="hero-img-tag-sub">Est. 1847 · Premier Campus</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <span class="mq-item"><span class="mq-dot"></span>Tech Fest 2025 — Registrations Open</span>
+      <span class="mq-item"><span class="mq-dot"></span>Cultural Night — Limited Seats</span>
+      <span class="mq-item"><span class="mq-dot"></span>AI &amp; ML Workshop — 60 Seats</span>
+      <span class="mq-item"><span class="mq-dot"></span>Entrepreneurship Summit — Oct 12</span>
+      <span class="mq-item"><span class="mq-dot"></span>Design Sprint — 48-Hour Challenge</span>
+      <span class="mq-item"><span class="mq-dot"></span>Sports Day — Nov 1</span>
+      <span class="mq-item"><span class="mq-dot"></span>Tech Fest 2025 — Registrations Open</span>
+      <span class="mq-item"><span class="mq-dot"></span>Cultural Night — Limited Seats</span>
+      <span class="mq-item"><span class="mq-dot"></span>AI &amp; ML Workshop — 60 Seats</span>
+      <span class="mq-item"><span class="mq-dot"></span>Entrepreneurship Summit — Oct 12</span>
+      <span class="mq-item"><span class="mq-dot"></span>Design Sprint — 48-Hour Challenge</span>
+      <span class="mq-item"><span class="mq-dot"></span>Sports Day — Nov 1</span>
+    </div>
+  </div>
+
+  <section class="section" id="ev-section">
+    <div class="container">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:.25rem">
+        <div>
+          <div class="sec-badge">🎯 This Season</div>
+          <h2 class="sec-h">Popular <span class="grad">Events</span></h2>
+          <p class="sec-sub">Browse all upcoming events and secure your spot before seats run out.</p>
+        </div>
+        <button class="btn-outline" style="white-space:nowrap" onclick="nav('register')">View All →</button>
+      </div>
+      <div class="events-grid" id="home-events">
+        <div class="loading" style="grid-column:1/-1;height:200px"><div class="spin"></div>&nbsp;Loading events…</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="container">
+      <div class="sec-badge">✦ Why GWX</div>
+      <h2 class="sec-h">Built for <span class="grad">Every Student</span></h2>
+      <div class="feat-grid">
+        <div class="feat-cell"><div class="feat-ico">⚡</div><div class="feat-t">Instant QR Ticket</div><div class="feat-d">Get your entry pass generated the moment you register. Show it at the door — no printing, no queues.</div></div>
+        <div class="feat-cell"><div class="feat-ico">🔔</div><div class="feat-t">Auto Waitlist</div><div class="feat-d">Event full? Join the waitlist and get notified the instant a seat opens up. Never miss out.</div></div>
+        <div class="feat-cell"><div class="feat-ico">🪄</div><div class="feat-t">Smart Pre-fill</div><div class="feat-d">Enter your student ID and watch the form fill itself. Register for another event in seconds.</div></div>
+        <div class="feat-cell"><div class="feat-ico">📊</div><div class="feat-t">3D Analytics</div><div class="feat-d">Admin dashboard with real-time 3D charts, heatmaps, momentum scores, and deep insights.</div></div>
+        <div class="feat-cell"><div class="feat-ico">💳</div><div class="feat-t">Secure Payments</div><div class="feat-d">Pay registration fees safely with cards, UPI, or net banking — all processed with bank-grade security.</div></div>
+        <div class="feat-cell"><div class="feat-ico">🛡️</div><div class="feat-t">Secure by Default</div><div class="feat-d">Rate limiting, hashed credentials, input sanitisation, and full audit logging baked in.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats-band">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-n">6+</div><div class="stat-l">Annual Events</div></div>
+        <div class="stat-item"><div class="stat-n">1,000+</div><div class="stat-l">Registrations</div></div>
+        <div class="stat-item"><div class="stat-n">8</div><div class="stat-l">Departments</div></div>
+        <div class="stat-item"><div class="stat-n">60s</div><div class="stat-l">Time to Register</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-wrap">
+        <div>
+          <div class="cta-t">Ready to secure<br>your place?</div>
+          <div class="cta-s">Registration takes under 60 seconds. QR ticket generated instantly.</div>
+        </div>
+        <button class="btn-primary" style="padding:1rem 2.5rem;font-size:1rem" onclick="nav('register')">Register Now →</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">Greenwitch University</div>
+    <div class="footer-copy">Student Event Portal · Academic Year 2025–26</div>
+  </footer>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="reg-wrap" style="padding-top:2rem;padding-bottom:4rem">
+    <div class="reg-grid">
+      <div>
+        <div class="glass-card">
+          <div class="pg-kicker">Event Registration</div>
+          <h2 class="pg-h">Reserve Your Place</h2>
+          <p class="pg-sub">Fill in your details. QR entry ticket appears immediately upon confirmation.</p>
+          <div id="prefill-bar" class="prefill-bar" style="display:none">✓ &nbsp;Welcome back! Details pre-filled — just pick your event.</div>
+
+          <div class="fsec">Personal Details</div>
+          <div class="grid2">
+            <div class="fg">
+              <label class="flabel">Full Name *</label>
+              <input class="finput" id="f-name" placeholder="Eleanor Hartley" type="text"/>
+              <div class="ferr" id="e-name" style="display:none">⚠ Full name required</div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Student ID *</label>
+              <input class="finput" id="f-sid" placeholder="GWX2025001" type="text" oninput="onSidInput()"/>
+              <div class="fhint" id="sid-hint"></div>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="flabel">Email Address *</label>
+            <input class="finput" id="f-email" placeholder="you@greenwitch.edu" type="email"/>
+            <div class="ferr" id="e-email" style="display:none">⚠ Valid email required</div>
+          </div>
+          <div class="grid2">
+            <div class="fg">
+              <label class="flabel">Department *</label>
+              <select class="finput" id="f-dept">
+                <option value="">— Select —</option>
+                <option value="CSE">CS &amp; Engineering</option>
+                <option value="ECE">Electronics &amp; Comm.</option>
+                <option value="MECH">Mechanical Eng.</option>
+                <option value="CIVIL">Civil Engineering</option>
+                <option value="MBA">Business Admin.</option>
+                <option value="BCA">Computer Applications</option>
+                <option value="DESIGN">Design</option>
+                <option value="OTHER">Other</option>
+              </select>
+              <div class="ferr" id="e-dept" style="display:none">⚠ Select department</div>
+            </div>
+            <div class="fg">
+              <label class="flabel">Year of Study *</label>
+              <select class="finput" id="f-year">
+                <option value="">— Year —</option>
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+                <option value="PG">Post Graduate</option>
+              </select>
+              <div class="ferr" id="e-year" style="display:none">⚠ Select year</div>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="flabel">Phone (optional)</label>
+            <input class="finput" id="f-phone" placeholder="+91 98765 43210" type="tel"/>
+          </div>
+
+          <div class="fsec">Choose Event</div>
+          <div id="event-list"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+          <div class="ferr" id="e-event" style="display:none">⚠ Please select an event</div>
+
+          <div class="fsec">Registration Fee &amp; Payment</div>
+          <div class="payment-wrap">
+            <div class="payment-header">
+              <div class="payment-header-ico">💳</div>
+              <div>
+                <div class="payment-header-t">Secure Payment</div>
+                <div class="payment-header-s">Bank-grade encrypted checkout</div>
+              </div>
+            </div>
+            <div class="payment-methods" id="pay-methods">
+              <button class="pm-btn active" onclick="switchPay('card',this)">💳 Card</button>
+              <button class="pm-btn" onclick="switchPay('upi',this)">📱 UPI</button>
+              <button class="pm-btn" onclick="switchPay('netbanking',this)">🏦 Net Banking</button>
+              <button class="pm-btn" onclick="switchPay('free',this)">🎟️ Free Event</button>
+            </div>
+            <div class="payment-fields show" id="pay-card">
+              <div class="fg">
+                <label class="flabel">Card Number</label>
+                <input class="finput" id="pay-cardnum" placeholder="4242 4242 4242 4242" maxlength="19" oninput="fmtCard(this)"/>
+              </div>
+              <div class="grid2">
+                <div class="fg"><label class="flabel">Expiry</label><input class="finput" id="pay-exp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)"/></div>
+                <div class="fg"><label class="flabel">CVV</label><input class="finput" id="pay-cvv" placeholder="•••" maxlength="4" type="password"/></div>
+              </div>
+              <div class="fg"><label class="flabel">Name on Card</label><input class="finput" id="pay-name" placeholder="Eleanor Hartley"/></div>
+              <div class="card-icons"><span class="card-icon">VISA</span><span class="card-icon">MC</span><span class="card-icon">AMEX</span><span class="card-icon">RuPay</span></div>
+            </div>
+            <div class="payment-fields" id="pay-upi">
+              <div class="fg"><label class="flabel">UPI ID</label><input class="finput" id="pay-upiid" placeholder="yourname@upi"/></div>
+            </div>
+            <div class="payment-fields" id="pay-netbanking">
+              <div class="fg">
+                <label class="flabel">Select Bank</label>
+                <select class="finput" id="pay-bank">
+                  <option value="">— Select Bank —</option>
+                  <option>SBI</option><option>HDFC</option><option>ICICI</option><option>Axis</option><option>Kotak</option><option>PNB</option><option>BOB</option>
+                </select>
+              </div>
+            </div>
+            <div class="payment-fields" id="pay-free">
+              <div style="background:rgba(16,185,129,.1);border:1px solid rgba(52,211,153,.25);border-radius:10px;padding:.85rem 1rem;font-size:.82rem;color:var(--green2)">🎉 This event has no registration fee. Click Register to confirm your spot!</div>
+            </div>
+            <div class="payment-summary" id="pay-summary">
+              <div class="ps-row"><span class="ps-label">Event Fee</span><span class="ps-value" id="ps-fee">₹ 0</span></div>
+              <div class="ps-row"><span class="ps-label">Platform Fee</span><span class="ps-value">₹ 5</span></div>
+              <div class="ps-row"><span class="ps-label">GST (18%)</span><span class="ps-value" id="ps-gst">₹ 0.90</span></div>
+              <div class="ps-row"><span>Total</span><span id="ps-total" style="color:var(--violet3)">₹ 5.90</span></div>
+            </div>
+            <div class="secure-note">🔒 Secured by 256-bit SSL encryption. We never store card details.</div>
+          </div>
+
+          <div class="fsec">Privacy &amp; Consent</div>
+          <div class="consent-box">
+            <input type="checkbox" id="f-consent"/>
+            <label class="consent-lbl" for="f-consent">I consent to Greenwitch University collecting my data and agree to the <a href="#" style="color:var(--violet3)">Privacy Policy</a> and Terms of Service.</label>
+          </div>
+          <div class="ferr" id="e-consent" style="display:none">⚠ Consent required</div>
+          <button class="submit-btn" id="reg-btn" onclick="openConfirm()"><span>💳</span> <span id="reg-btn-txt">Register &amp; Pay</span></button>
+        </div>
+      </div>
+      <div>
+        <div class="side-card">
+          <div class="side-t">🎯 Upcoming Events</div>
+          <div id="sidebar-events"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+        </div>
+        <div class="side-card">
+          <div class="side-t">🛡️ Data &amp; Security</div>
+          <p style="font-size:.8rem;color:var(--text2);line-height:1.7;margin-bottom:.85rem">We collect only what's necessary. Your data is encrypted and never shared with third parties.</p>
+          <div style="display:flex;flex-direction:column;gap:.45rem">
+            <div style="font-size:.75rem;color:var(--text3);display:flex;gap:.5rem;align-items:center"><span style="color:var(--green2)">✓</span>Rate limiting active</div>
+            <div style="font-size:.75rem;color:var(--text3);display:flex;gap:.5rem;align-items:center"><span style="color:var(--green2)">✓</span>Server-side sanitisation</div>
+            <div style="font-size:.75rem;color:var(--text3);display:flex;gap:.5rem;align-items:center"><span style="color:var(--green2)">✓</span>No PII in URLs</div>
+            <div style="font-size:.75rem;color:var(--text3);display:flex;gap:.5rem;align-items:center"><span style="color:var(--green2)">✓</span>Full audit logging</div>
+            <div style="font-size:.75rem;color:var(--text3);display:flex;gap:.5rem;align-items:center"><span style="color:var(--green2)">✓</span>256-bit SSL payment security</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay" id="confirm-overlay" style="display:none" onclick="if(event.target===this)closeConfirm()">
+    <div class="modal">
+      <div class="modal-t">Confirm Registration</div>
+      <div class="modal-s">Review your details before submitting payment.</div>
+      <div class="modal-body" id="confirm-body">Loading…</div>
+      <div class="modal-acts">
+        <button class="btn-cancel" onclick="closeConfirm()">Go Back</button>
+        <button class="btn-confirm" id="confirm-btn" onclick="submitReg()">✓ Confirm &amp; Pay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="page" id="page-success">
+  <div class="success-page">
+    <div class="scard" id="success-card"></div>
+  </div>
+</div>
+
+<!-- ANALYTICS v4 -->
+<div class="page" id="page-analytics">
+  <div class="analytics-wrap">
+    <div class="analytics-hdr">
+      <div>
+        <div class="analytics-title">📊 Analytics Dashboard</div>
+        <div class="analytics-sub">Live insights · Interactive 3D charts · Refreshes every 5 min</div>
+      </div>
+      <div class="a-acts">
+        <button class="abtn abtn-success" onclick="openCreateEvent()">➕ Create Event</button>
+        <a href="/api/export-csv" class="abtn abtn-ghost" id="csv-btn">⬇ Export CSV</a>
+        <button class="abtn abtn-primary" onclick="loadAnalytics()">↺ Refresh</button>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="kpi-grid" id="kpi-grid">
+      <div class="kpi-card blue"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+      <div class="kpi-card pink"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+      <div class="kpi-card gold"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+      <div class="kpi-card green"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- Insights Bar -->
+    <div class="insights-bar" id="insights-bar" style="display:none">
+      <div class="insight-item"><div class="insight-ico" style="background:rgba(123,94,167,.2)">⏰</div><div><div class="insight-val" id="ins-peak-hour">--</div><div class="insight-lbl">Peak Registration Hour</div></div></div>
+      <div class="insight-item"><div class="insight-ico" style="background:rgba(6,182,212,.2)">📅</div><div><div class="insight-val" id="ins-peak-day">--</div><div class="insight-lbl">Busiest Day</div></div></div>
+      <div class="insight-item"><div class="insight-ico" style="background:rgba(16,185,129,.2)">📈</div><div><div class="insight-val" id="ins-growth">--</div><div class="insight-lbl">Growth Rate</div></div></div>
+      <div class="insight-item"><div class="insight-ico" style="background:rgba(245,158,11,.2)">🏛️</div><div><div class="insight-val" id="ins-top-dept">--</div><div class="insight-lbl">Top Department</div></div></div>
+      <div class="insight-item"><div class="insight-ico" style="background:rgba(236,72,153,.2)">🎯</div><div><div class="insight-val" id="ins-avg-util">--</div><div class="insight-lbl">Avg Utilisation</div></div></div>
+    </div>
+
+    <!-- Row 1: 3D Bar + Donut -->
+    <div class="chart-grid2">
+      <div class="chart-card">
+        <div class="chart-t">🗼 3D Registration Tower <span style="color:var(--violet3);font-size:.62rem">● matplotlib 3D</span></div>
+        <div id="chart-bar3d"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-t">Students by Department</div>
+        <div id="chart-donut"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Row 2: 3D Surface + Radar -->
+    <div class="chart-grid2">
+      <div class="chart-card">
+        <div class="chart-t">🌊 3D Surface — Dept × Event <span style="color:var(--cyan);font-size:.62rem">● 3D Plot</span></div>
+        <div id="chart-surface3d"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-t">🎯 Department Radar</div>
+        <div id="chart-radar"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Row 3: Area Trend -->
+    <div class="chart-full">
+      <div class="chart-t">Registration Trend Over Time <span style="color:var(--cyan);font-size:.62rem">● Live</span></div>
+      <div id="chart-trend"><div class="loading"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- Row 4: Bubble + Stacked -->
+    <div class="chart-grid2">
+      <div class="chart-card">
+        <div class="chart-t">🔮 Event Bubble Analysis</div>
+        <div id="chart-bubble"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-t">📊 Confirmed vs Waitlisted</div>
+        <div id="chart-stacked"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Row 5: Year + Funnel -->
+    <div class="chart-grid2">
+      <div class="chart-card">
+        <div class="chart-t">Year-of-Study Breakdown</div>
+        <div id="chart-year"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-t">🪜 Registration Funnel</div>
+        <div id="chart-funnel"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Row 6: Gauges -->
+    <div class="chart-full">
+      <div class="chart-t">Event Utilisation Gauges <span style="color:var(--gold2);font-size:.62rem">● Live</span></div>
+      <div id="chart-gauges"><div class="loading"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- Row 7: Heatmap -->
+    <div class="chart-full">
+      <div class="chart-t">🔥 Department × Event Heatmap</div>
+      <div id="chart-heat"><div class="loading"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- Row 8: Momentum + Timeline -->
+    <div class="chart-grid2">
+      <div class="chart-card">
+        <div class="chart-t">⭐ Trending Events — Momentum Score</div>
+        <div id="chart-trending"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-t">🕐 Recent Registrations Timeline</div>
+        <div id="chart-timeline"><div class="loading"><div class="spin"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Row 9: Event Management -->
+    <div class="chart-full">
+      <div class="chart-t">🎪 Event Management <span style="color:var(--violet3)">Create · Edit · Delete</span></div>
+      <div id="event-management"><div class="loading"><div class="spin"></div></div></div>
+    </div>
+
+    <!-- Row 10: Full reg table -->
+    <div class="chart-full">
+      <div class="chart-t">📋 All Registrations <span id="reg-count-label" style="color:var(--violet3)"></span></div>
+      <div id="chart-regtbl"><div class="loading"><div class="spin"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE EVENT MODAL -->
+<div class="create-event-overlay" id="create-event-overlay" onclick="if(event.target===this)closeCreateEvent()">
+  <div class="create-event-modal">
+    <div class="ce-modal-t">➕ Create New Event</div>
+    <div class="ce-modal-s">Add a new event to the Greenwitch University portal.</div>
+    <div class="fg">
+      <label class="flabel">Event Name *</label>
+      <input class="finput" id="ce-name" placeholder="e.g., Tech Fest 2026" type="text"/>
+    </div>
+    <div class="fg">
+      <label class="flabel">Description</label>
+      <textarea class="finput" id="ce-desc" placeholder="Brief description of the event..." rows="3" style="resize:vertical"></textarea>
+    </div>
+    <div class="ce-grid2">
+      <div class="fg">
+        <label class="flabel">Venue *</label>
+        <input class="finput" id="ce-venue" placeholder="e.g., Main Auditorium" type="text"/>
+      </div>
+      <div class="fg">
+        <label class="flabel">Date *</label>
+        <input class="finput" id="ce-date" placeholder="YYYY-MM-DD" type="date"/>
+      </div>
+    </div>
+    <div class="ce-grid2">
+      <div class="fg">
+        <label class="flabel">Capacity *</label>
+        <input class="finput" id="ce-capacity" placeholder="100" type="number" min="1" max="5000"/>
+      </div>
+      <div class="fg">
+        <label class="flabel">Category</label>
+        <select class="finput" id="ce-category">
+          <option value="General">General</option>
+          <option value="Tech">Tech</option>
+          <option value="Cultural">Cultural</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Business">Business</option>
+          <option value="Sports">Sports</option>
+          <option value="Design">Design</option>
+        </select>
+      </div>
+    </div>
+    <div class="ce-actions">
+      <button class="btn-cancel" onclick="closeCreateEvent()">Cancel</button>
+      <button class="btn-confirm" id="ce-submit-btn" onclick="submitCreateEvent()">✓ Create Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="page" id="page-login">
+  <div class="login-page">
+    <div class="login-visual">
+      <div class="login-visual-img"><img id="login-img" src="" alt="Campus"/></div>
+      <div class="login-visual-card">
+        <div style="font-size:.88rem;font-weight:600;color:var(--white);margin-bottom:.3rem">Greenwitch University</div>
+        <div style="font-size:.7rem;color:var(--text3)">Est. 1847 · Admin Portal Access</div>
+      </div>
+    </div>
+    <div class="login-panel">
+      <div class="login-logo">G</div>
+      <div class="login-h">Admin Login</div>
+      <div class="login-s">Sign in to the Greenwitch University event management dashboard.</div>
+      <div id="login-err" class="warn-box" style="display:none">⚠ Invalid username or password.</div>
+      <div class="fg">
+        <label class="flabel">Username</label>
+        <input class="finput" id="l-user" placeholder="admin" type="text" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="fg">
+        <label class="flabel">Password</label>
+        <input class="finput" id="l-pass" placeholder="••••••••" type="password" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="submit-btn" onclick="doLogin()" id="login-btn">
+        <span>🔐</span><span id="login-btn-txt">Sign In to Dashboard</span>
+      </button>
+      <div class="info-box">
+        Default credentials: <code style="font-family:'Space Mono',monospace;color:var(--violet3)">admin</code> / <code style="font-family:'Space Mono',monospace;color:var(--violet3)">Admin@12345</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+const STATE={events:[],selectedEvent:null,adminLoggedIn:false,adminName:'',payMethod:'card',analyticsData:null};
+const GRAD_COLORS=['#9B6FFF','#06B6D4','#EC4899','#F59E0B','#10B981','#8B5CF6','#DB2777','#0891B2'];
+const CAT_EMOJI={Tech:'⚙️',Cultural:'🎭',Workshop:'🔬',Business:'💼',Sports:'🏅',Design:'🎨',General:'📌'};
+
+// Inject campus image
+(()=>{const s=window.CAMPUS_IMG||'';
+  document.getElementById('hero-img').src=s;
+  document.getElementById('login-img').src=s;
+})();
+
+// ── Utilities ──────────────────────────────────
+async function api(url,opts={}){
+  try{
+    const r=await fetch(url,{headers:{'Content-Type':'application/json'},credentials:'same-origin',...opts});
+    return{ok:r.ok,status:r.status,data:await r.json()};
+  }catch(e){return{ok:false,data:{error:'Network error'}};}
+}
+function toast(msg,type='info',dur=4000){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='success'?'✓':type==='error'?'✕':'●'}</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),320)},dur);
+}
+
+// ── Navigation ─────────────────────────────────
+function nav(page){
+  if(page==='analytics'&&!STATE.adminLoggedIn){nav('login');return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b=>b.classList.remove('act'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.getElementById('nb-'+page)?.classList.add('act');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(page==='register')loadRegisterEvents();
+  if(page==='analytics')loadAnalytics();
+}
+
+// ── Auth ────────────────────────────────────────
+async function checkAuth(){
+  const{ok,data}=await api('/api/admin/me');
+  if(ok&&data.logged_in)applyLogin(data.username);
+}
+function applyLogin(u){
+  STATE.adminLoggedIn=true;STATE.adminName=u;
+  document.getElementById('admin-btn').style.display='none';
+  document.getElementById('logout-btn').style.display='';
+  document.getElementById('nb-analytics').style.display='';
+  const b=document.getElementById('admin-badge');
+  document.getElementById('admin-name-txt').textContent=u;
+  b.style.display='flex';
+}
+async function doLogin(){
+  const btn=document.getElementById('login-btn'),txt=document.getElementById('login-btn-txt'),err=document.getElementById('login-err');
+  err.style.display='none';btn.disabled=true;txt.textContent='Signing in…';
+  const{ok,data}=await api('/api/admin/login',{method:'POST',body:JSON.stringify({
+    username:document.getElementById('l-user').value.trim(),
+    password:document.getElementById('l-pass').value
+  })});
+  btn.disabled=false;txt.textContent='Sign In to Dashboard';
+  if(ok){applyLogin(data.username);toast('Welcome, '+data.username+'!','success');nav('analytics');}
+  else err.style.display='flex';
+}
+async function doLogout(){
+  await api('/api/admin/logout',{method:'POST'});
+  STATE.adminLoggedIn=false;
+  document.getElementById('admin-btn').style.display='';
+  document.getElementById('logout-btn').style.display='none';
+  document.getElementById('nb-analytics').style.display='none';
+  document.getElementById('admin-badge').style.display='none';
+  toast('Logged out.','info');nav('home');
+}
+
+// ── Payment helpers ────────────────────────────
+function switchPay(method,btn){
+  STATE.payMethod=method;
+  document.querySelectorAll('.pm-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.payment-fields').forEach(f=>f.classList.remove('show'));
+  document.getElementById('pay-'+method).classList.add('show');
+  updatePaySummary();
+}
+function updatePaySummary(){
+  const ev=STATE.selectedEvent;
+  const fee=ev?Math.max(0,(ev.id||1)*15-5):0;
+  const gst=((fee+5)*.18).toFixed(2);
+  const total=(fee+5+parseFloat(gst)).toFixed(2);
+  document.getElementById('ps-fee').textContent='₹ '+fee;
+  document.getElementById('ps-gst').textContent='₹ '+gst;
+  document.getElementById('ps-total').textContent='₹ '+total;
+}
+function fmtCard(inp){
+  let v=inp.value.replace(/\D/g,'').substring(0,16);
+  inp.value=v.replace(/(\d{4})(?=\d)/g,'$1 ');
+}
+function fmtExp(inp){
+  let v=inp.value.replace(/\D/g,'');
+  if(v.length>=2)v=v.substring(0,2)+' / '+v.substring(2,4);
+  inp.value=v;
+}
+
+// ── Home events ────────────────────────────────
+async function loadHomeEvents(){
+  const wrap=document.getElementById('home-events');
+  const{ok,data}=await api('/api/events');
+  if(!ok||!data.length){
+    wrap.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="big">🎪</div><p>No events yet.</p></div>';return;
+  }
+  STATE.events=data;
+  document.getElementById('h-events').textContent=data.length;
+  const col=['#7B2FBE,#06B6D4','#DB2777,#F59E0B','#059669,#06B6D4','#D97706,#9B6FFF','#0891B2,#10B981','#7C3AED,#EC4899'];
+  const bg=['#1A0A35','#2A0A1A','#0A2A1A','#2A1A0A','#0A1A2A','#1A0A2A'];
+  wrap.innerHTML=data.map((ev,i)=>{
+    const s=ev.status;
+    const badge=s==='full'?'Full':s==='almost'?`${ev.seats_left} left`:`${ev.seats_left} open`;
+    return`<div class="ecard" onclick="selectEventFromCard(${ev.id})">
+      <div class="ecard-glow-bar" style="background:linear-gradient(90deg,${col[i%col.length]})"></div>
+      <div class="ecard-img ecard-img-placeholder" style="background:linear-gradient(135deg,${bg[i%bg.length]},#050816)">
+        <span style="filter:drop-shadow(0 0 12px rgba(123,94,167,.6))">${CAT_EMOJI[ev.category]||'📌'}</span>
+      </div>
+      <div class="ecard-body">
+        <div class="ecard-cat">${ev.category}</div>
+        <div class="ecard-name">${ev.name}</div>
+        <div class="ecard-desc">${(ev.description||'').substring(0,80)}…</div>
+        <div class="ecard-meta">
+          <div class="ecard-meta-row">📅 ${ev.date}</div>
+          <div class="ecard-meta-row">📍 ${ev.venue}</div>
+          <div class="ecard-meta-row">👥 ${ev.capacity} capacity</div>
+        </div>
+      </div>
+      <div class="ecard-foot">
+        <span class="seat-badge ${s}">${badge}</span>
+        <button class="ecard-btn">Register →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function selectEventFromCard(id){
+  STATE.selectedEvent=STATE.events.find(e=>e.id===id);
+  nav('register');
+}
+
+// ── Register events ────────────────────────────
+async function loadRegisterEvents(){
+  if(!STATE.events.length){const{ok,data}=await api('/api/events');if(ok)STATE.events=data;}
+  renderEventList();renderSidebar();updatePaySummary();
+}
+function renderEventList(){
+  const w=document.getElementById('event-list');
+  if(!STATE.events.length){w.innerHTML='<div class="empty-state"><div class="big">🎪</div><p>No events.</p></div>';return;}
+  w.innerHTML=STATE.events.map(ev=>{
+    const sel=STATE.selectedEvent&&STATE.selectedEvent.id===ev.id;
+    return`<label class="eo${sel?' sel':''}" onclick="selectEvent(${ev.id})">
+      <input type="radio" name="ev" value="${ev.id}"${sel?' checked':''}>
+      <div>
+        <div class="eo-name">${CAT_EMOJI[ev.category]||'📌'} ${ev.name}</div>
+        <div class="eo-meta">📅 ${ev.date} · 📍 ${ev.venue} · 👥 ${ev.seats_left} seats left</div>
+      </div>
+    </label>`;
+  }).join('');
+}
+function renderSidebar(){
+  const w=document.getElementById('sidebar-events');
+  if(!STATE.events.length){w.innerHTML='<p style="font-size:.78rem;color:var(--text3)">No events found.</p>';return;}
+  w.innerHTML=STATE.events.slice(0,4).map(ev=>`
+  <div class="side-ev">
+    <div class="side-ev-name">${ev.name}</div>
+    <div class="side-ev-meta">📅 ${ev.date} &nbsp; <span class="seat-badge ${ev.status}" style="font-size:.6rem">${ev.seats_left} left</span></div>
+  </div>`).join('');
+}
+function selectEvent(id){
+  STATE.selectedEvent=STATE.events.find(e=>e.id===id);
+  renderEventList();updatePaySummary();
+}
+
+// ── Prefill ────────────────────────────────────
+let _pt=null;
+function onSidInput(){
+  clearTimeout(_pt);
+  const sid=document.getElementById('f-sid').value.trim();
+  const hint=document.getElementById('sid-hint');
+  if(sid.length<4){hint.textContent='';return;}
+  hint.textContent='🔍 Looking up…';
+  _pt=setTimeout(async()=>{
+    const{ok,data}=await api('/api/student/'+encodeURIComponent(sid));
+    if(ok&&data.found){
+      document.getElementById('f-name').value=data.full_name;
+      document.getElementById('f-email').value=data.email;
+      document.getElementById('f-dept').value=data.department;
+      document.getElementById('f-year').value=data.year_of_study;
+      document.getElementById('f-phone').value=data.phone||'';
+      hint.textContent='✅ Pre-filled!';
+      document.getElementById('prefill-bar').style.display='flex';
+    }else{hint.textContent='';document.getElementById('prefill-bar').style.display='none';}
+  },600);
+}
+
+// ── Validation ─────────────────────────────────
+function setErr(id,show){const el=document.getElementById(id);if(el)el.style.display=show?'flex':'none';}
+function setInpErr(id,show){document.getElementById(id)?.classList.toggle('err',show);}
+function validateForm(){
+  let ok=true;
+  const name=document.getElementById('f-name').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const dept=document.getElementById('f-dept').value;
+  const year=document.getElementById('f-year').value;
+  const con=document.getElementById('f-consent').checked;
+  setErr('e-name',!name);setInpErr('f-name',!name);if(!name)ok=false;
+  setErr('e-email',!email||!email.includes('@'));setInpErr('f-email',!email||!email.includes('@'));if(!email||!email.includes('@'))ok=false;
+  setErr('e-dept',!dept);setInpErr('f-dept',!dept);if(!dept)ok=false;
+  setErr('e-year',!year);setInpErr('f-year',!year);if(!year)ok=false;
+  setErr('e-event',!STATE.selectedEvent);if(!STATE.selectedEvent)ok=false;
+  setErr('e-consent',!con);if(!con)ok=false;
+  return ok;
+}
+function openConfirm(){
+  if(!validateForm()){toast('Please fix the highlighted fields.','error');return;}
+  const ev=STATE.selectedEvent;
+  const fee=Math.max(0,(ev.id||1)*15-5);
+  const total=(fee+5+(fee+5)*.18).toFixed(2);
+  const payLabels={card:'💳 Credit/Debit Card',upi:'📱 UPI',netbanking:'🏦 Net Banking',free:'🎟️ Free'};
+  document.getElementById('confirm-body').innerHTML=`
+    <strong style="color:var(--violet3)">Student:</strong> ${document.getElementById('f-name').value.trim()}<br>
+    <strong style="color:var(--violet3)">Email:</strong> ${document.getElementById('f-email').value.trim()}<br>
+    <strong style="color:var(--violet3)">Dept/Year:</strong> ${document.getElementById('f-dept').value} — Yr ${document.getElementById('f-year').value}<br>
+    <strong style="color:var(--violet3)">Event:</strong> ${ev.name}<br>
+    <strong style="color:var(--violet3)">Date:</strong> ${ev.date} · ${ev.venue}<br>
+    <strong style="color:var(--violet3)">Payment:</strong> ${payLabels[STATE.payMethod]||'Card'}<br>
+    <strong style="color:var(--violet3)">Amount:</strong> <span style="color:var(--green2)">₹ ${total}</span>
+    ${ev.status==='full'?'<br><br><span style="color:var(--gold2)">⚠ Event at capacity — you will be waitlisted.</span>':''}`;
+  document.getElementById('confirm-overlay').style.display='flex';
+}
+function closeConfirm(){document.getElementById('confirm-overlay').style.display='none';}
+async function submitReg(){
+  const btn=document.getElementById('confirm-btn');
+  btn.disabled=true;btn.textContent='⏳ Processing…';
+  const{ok,data}=await api('/api/register',{method:'POST',body:JSON.stringify({
+    full_name:document.getElementById('f-name').value.trim(),
+    student_id:document.getElementById('f-sid').value.trim(),
+    email:document.getElementById('f-email').value.trim(),
+    department:document.getElementById('f-dept').value,
+    year_of_study:document.getElementById('f-year').value,
+    phone:document.getElementById('f-phone').value.trim(),
+    event_id:STATE.selectedEvent.id,
+  })});
+  btn.disabled=false;btn.textContent='✓ Confirm & Pay';
+  closeConfirm();
+  if(ok)showSuccess(data);
+  else toast(data.error||'Registration failed.','error');
+}
+
+// ── Success ────────────────────────────────────
+function showSuccess(d){
+  const wl=d.on_waitlist;
+  document.getElementById('success-card').innerHTML=`
+  <div class="scard-banner">
+    <div class="scard-ico">${wl?'⏳':'🎉'}</div>
+    <div class="scard-t">${wl?'Added to Waitlist!':'Registration Confirmed!'}</div>
+    <div class="scard-s">${wl?'You will be notified when a seat opens.':'You are confirmed for '+d.event.name+'.'}</div>
+  </div>
+  <div class="scard-body">
+    <div>
+      <div class="drow"><div class="drow-ico">👤</div><div><div class="drow-lbl">Student</div><div class="drow-val">${d.student.full_name}</div></div></div>
+      <div class="drow"><div class="drow-ico">📧</div><div><div class="drow-lbl">Email</div><div class="drow-val">${d.student.email}</div></div></div>
+      <div class="drow"><div class="drow-ico">🎪</div><div><div class="drow-lbl">Event</div><div class="drow-val">${d.event.name}</div></div></div>
+      <div class="drow"><div class="drow-ico">📅</div><div><div class="drow-lbl">Date</div><div class="drow-val">${d.event.date}</div></div></div>
+      <div class="drow"><div class="drow-ico">📍</div><div><div class="drow-lbl">Venue</div><div class="drow-val">${d.event.venue}</div></div></div>
+    </div>
+    <div class="qr-panel">
+      <div class="qr-frame"><img src="${d.qr_data}" alt="QR"/></div>
+      <div class="qr-lbl">Entry QR Code</div>
+      <div class="reg-code">${d.reg_code}</div>
+    </div>
+  </div>
+  <div class="scard-foot">
+    <button class="btn-cancel" onclick="nav('home')">← Home</button>
+    <button class="btn-confirm" onclick="nav('register')">Register Again</button>
+  </div>`;
+  nav('success');
+}
+
+// ════════════════════════════════════════════════
+//  ANALYTICS v4 — 3D + ENHANCED CHARTS
+// ════════════════════════════════════════════════
+async function loadAnalytics(){
+  if(!STATE.adminLoggedIn){nav('login');return;}
+
+  // Reset all loading states
+  const chartIds = ['chart-bar3d','chart-donut','chart-surface3d','chart-radar','chart-trend',
+    'chart-bubble','chart-stacked','chart-year','chart-funnel','chart-gauges',
+    'chart-heat','chart-trending','chart-timeline','chart-regtbl','event-management'];
+  chartIds.forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = '<div class="loading"><div class="spin"></div>&nbsp;Computing…</div>';
+  });
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card blue"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+    <div class="kpi-card pink"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+    <div class="kpi-card gold"><div class="loading" style="height:80px"><div class="spin"></div></div></div>
+    <div class="kpi-card green"><div class="loading" style="height:80px"><div class="spin"></div></div></div>`;
+
+  document.getElementById('insights-bar').style.display = 'none';
+
+  // Fetch both analytics and registrations in parallel
+  const [{data:adata},{data:rdata}] = await Promise.all([
+    api('/api/analytics'),
+    api('/api/registrations')
+  ]);
+
+  if(!adata || adata.empty){
+    const e = '<div class="empty-state"><div class="big">📊</div><p>No data yet — register some students first.</p></div>';
+    chartIds.forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.innerHTML = e;
+    });
+    document.getElementById('kpi-grid').innerHTML = `
+      <div class="kpi-card blue"><div class="kpi-ico">📋</div><div class="kpi-val">0</div><div class="kpi-lbl">Total Registrations</div></div>
+      <div class="kpi-card pink"><div class="kpi-ico">🎯</div><div class="kpi-val">0</div><div class="kpi-lbl">Active Events</div></div>
+      <div class="kpi-card gold"><div class="kpi-ico">🏛️</div><div class="kpi-val">0</div><div class="kpi-lbl">Departments</div></div>
+      <div class="kpi-card green"><div class="kpi-ico">⚡</div><div class="kpi-val">0</div><div class="kpi-lbl">Confirmed</div></div>`;
+    return;
+  }
+
+  STATE.analyticsData = adata;
+  const t = adata.totals;
+  const confirmed = rdata ? rdata.filter(r => !r.on_waitlist).length : 0;
+  const waitlisted = rdata ? rdata.filter(r => r.on_waitlist).length : 0;
+
+  // KPI Cards
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card blue">
+      <div class="kpi-ico">📋</div>
+      <div class="kpi-val">${t.regs}</div>
+      <div class="kpi-lbl">Total Registrations</div>
+      <div class="kpi-trend">↑ Live count</div>
+    </div>
+    <div class="kpi-card pink">
+      <div class="kpi-ico">🎯</div>
+      <div class="kpi-val">${t.events}</div>
+      <div class="kpi-lbl">Active Events</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-ico">🏛️</div>
+      <div class="kpi-val">${t.depts}</div>
+      <div class="kpi-lbl">Departments</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-ico">✅</div>
+      <div class="kpi-val">${confirmed}</div>
+      <div class="kpi-lbl">Confirmed &nbsp; <span style="color:var(--gold2)">${waitlisted} waitlist</span></div>
+    </div>`;
+
+  // Insights Bar
+  if(adata.insights){
+    const ins = adata.insights;
+    document.getElementById('ins-peak-hour').textContent = ins.peak_hour + ':00';
+    document.getElementById('ins-peak-day').textContent = ins.peak_day;
+    document.getElementById('ins-growth').textContent = (ins.growth_rate > 0 ? '+' : '') + ins.growth_rate + '%';
+    document.getElementById('ins-top-dept').textContent = ins.top_dept;
+    document.getElementById('ins-avg-util').textContent = ins.avg_util + '%';
+    document.getElementById('insights-bar').style.display = 'flex';
+  }
+
+  // Render all charts
+  if(adata.charts){
+    const c = adata.charts;
+    // Server-rendered matplotlib charts (as images)
+    renderImageChart('chart-bar3d', c.bar);
+    renderImageChart('chart-donut', c.pie);
+    renderImageChart('chart-trend', c.trend);
+    renderImageChart('chart-year', c.year);
+    renderImageChart('chart-heat', c.heatmap);
+  }
+
+  // Extra 3D charts from server
+  if(adata.extra_charts){
+    const ec = adata.extra_charts;
+    renderImageChart('chart-surface3d', ec.surface3d);
+    renderImageChart('chart-radar', ec.radar);
+    renderImageChart('chart-bubble', ec.bubble);
+    renderImageChart('chart-stacked', ec.stacked);
+    renderImageChart('chart-funnel', ec.funnel);
+  }
+
+  // Client-side 3D gauges (CSS/SVG)
+  renderGauges('chart-gauges', adata);
+
+  // Trending momentum table
+  if(adata.trending && adata.trending.length){
+    document.getElementById('chart-trending').innerHTML = `
+    <table class="trend-tbl">
+      <thead><tr><th>#</th><th>Event</th><th>Momentum</th><th>Registrations</th><th>Utilisation</th></tr></thead>
+      <tbody>${adata.trending.map((tr,i) => `<tr>
+        <td><strong style="color:var(--violet3)">#${i+1}</strong></td>
+        <td><strong style="color:var(--white)">${tr.event}</strong></td>
+        <td><span class="tscore">▲ ${tr.score}/day</span></td>
+        <td style="color:var(--white);font-weight:600">${tr.regs}</td>
+        <td><div style="font-size:.72rem;color:var(--text3)">${tr.util}%</div>
+          <div class="util-bar"><div class="util-fill" style="width:${Math.min(100,tr.util)}%"></div></div></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } else {
+    document.getElementById('chart-trending').innerHTML = '<div class="empty-state"><div class="big">⭐</div><p>No trending data yet</p></div>';
+  }
+
+  // Timeline
+  renderTimeline('chart-timeline', rdata || []);
+
+  // Event Management
+  renderEventManagement('event-management', STATE.events || []);
+
+  // Full registration table
+  renderRegTable('chart-regtbl', rdata || []);
+}
+
+function renderImageChart(id, imgSrc){
+  const wrap = document.getElementById(id);
+  if(!imgSrc){
+    wrap.innerHTML = '<div class="empty-state"><div class="big">📊</div><p>No data</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<img src="${imgSrc}" style="width:100%;border-radius:8px;transition:transform .3s" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'"/>`;
+}
+
+function renderGauges(id, adata){
+  const wrap = document.getElementById(id);
+  if(!adata.trending || !adata.trending.length){
+    wrap.innerHTML = '<div class="empty-state"><div class="big">🎯</div><p>No data</p></div>';
+    return;
+  }
+  const items = adata.trending.slice(0,4).map((tr,i) => {
+    const pct = Math.min(100, tr.util);
+    const r = 40, c = 2 * Math.PI * r;
+    const dash = c * (pct/100), gap = c - dash;
+    const col = GRAD_COLORS[i % GRAD_COLORS.length];
+    return `<div class="gauge-item">
+      <svg class="gauge-svg" width="100" height="100" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="10"
+          stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}"
+          stroke-dashoffset="${c*.25}" stroke-linecap="round"
+          style="filter:drop-shadow(0 0 6px ${col}88)"/>
+        <text x="50" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="white" font-family="Space Grotesk">${pct.toFixed(0)}%</text>
+      </svg>
+      <div class="gauge-val" style="font-size:.85rem">${tr.event.substring(0,10)}</div>
+      <div class="gauge-lbl">${tr.regs} regs</div>
+    </div>`;
+  }).join('');
+  wrap.innerHTML = `<div class="gauge-row">${items}</div>`;
+}
+
+function renderTimeline(id, regs){
+  const wrap = document.getElementById(id);
+  if(!regs || !regs.length){
+    wrap.innerHTML = '<div class="empty-state"><div class="big">🕐</div><p>No recent registrations</p></div>';
+    return;
+  }
+  const recent = regs.slice(0,8);
+  const cols = ['#9B6FFF','#06B6D4','#EC4899','#F59E0B','#10B981','#8B5CF6','#DB2777','#0891B2'];
+  wrap.innerHTML = `<div class="timeline-wrap">${recent.map((r,i) => `
+    <div class="tl-row">
+      <div class="tl-dot" style="background:${cols[i%cols.length]}22;border:2px solid ${cols[i%cols.length]};color:${cols[i%cols.length]}">
+        ${(r.full_name||'?')[0].toUpperCase()}
+      </div>
+      <div class="tl-content">
+        <div class="tl-date">${(r.registered_at||'').substring(0,16)}</div>
+        <div class="tl-title">${r.full_name||'Student'} registered for <strong style="color:${cols[i%cols.length]}">${r.event_name||'Event'}</strong></div>
+        <div class="tl-meta">${r.department||''} · ${r.student_id||''} ${r.on_waitlist?'· <span style="color:var(--gold2)">Waitlisted</span>':''}</div>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function renderEventManagement(id, events){
+  const wrap = document.getElementById(id);
+  if(!events || !events.length){
+    wrap.innerHTML = '<div class="empty-state"><div class="big">🎪</div><p>No events to manage</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<div class="event-mgmt-grid">${events.map(ev => `
+    <div class="event-mgmt-card">
+      <div class="event-mgmt-name">${CAT_EMOJI[ev.category]||'📌'} ${ev.name}</div>
+      <div class="event-mgmt-meta">
+        📅 ${ev.date} · 📍 ${ev.venue}<br>
+        👥 ${ev.confirmed||0}/${ev.capacity} registered · ${ev.seats_left} seats left<br>
+        <span class="seat-badge ${ev.status}" style="font-size:.6rem;margin-top:.3rem;display:inline-block">${ev.status==='full'?'Full':ev.status==='almost'?ev.seats_left+' left':ev.seats_left+' open'}</span>
+      </div>
+      <div class="event-mgmt-actions">
+        <button class="event-mgmt-btn edit" onclick="editEvent(${ev.id})">✎ Edit</button>
+        <button class="event-mgmt-btn delete" onclick="deleteEvent(${ev.id}, '${ev.name.replace(/'/g,"\'")}')">🗑 Delete</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function renderRegTable(id, regs){
+  const wrap = document.getElementById(id);
+  document.getElementById('reg-count-label').textContent = `(${regs.length} records)`;
+  if(!regs || !regs.length){
+    wrap.innerHTML = '<div class="empty-state"><div class="big">📋</div><p>No registrations yet</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<div style="overflow-x:auto">
+  <table class="trend-tbl" style="min-width:700px">
+    <thead><tr>
+      <th>Reg Code</th><th>Student</th><th>ID</th><th>Dept</th><th>Event</th><th>Date</th><th>Status</th>
+    </tr></thead>
+    <tbody>${regs.slice(0,50).map(r => `<tr>
+      <td><span class="tscore" style="font-size:.65rem">${r.reg_code||''}</span></td>
+      <td style="color:var(--white);font-weight:600">${r.full_name||''}</td>
+      <td style="font-family:'Space Mono',monospace;font-size:.72rem">${r.student_id||''}</td>
+      <td>${r.department||''}</td>
+      <td style="color:var(--violet3)">${r.event_name||''}</td>
+      <td style="font-size:.72rem;color:var(--text3)">${(r.registered_at||'').substring(0,10)}</td>
+      <td><span class="seat-badge ${r.on_waitlist?'almost':'open'}" style="font-size:.62rem">${r.on_waitlist?'Waitlist':'Confirmed'}</span></td>
+    </tr>`).join('')}</tbody>
+  </table>
+  ${regs.length>50?`<p style="text-align:center;font-size:.75rem;color:var(--text3);padding:1rem">Showing 50 of ${regs.length}. Export CSV for full data.</p>`:''}
+  </div>`;
+}
+
+// ════════════════════════════════════════════════
+//  CREATE EVENT
+// ════════════════════════════════════════════════
+function openCreateEvent(){
+  document.getElementById('create-event-overlay').classList.add('show');
+  // Set default date to today
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('ce-date').value = today;
+}
+function closeCreateEvent(){
+  document.getElementById('create-event-overlay').classList.remove('show');
+  // Clear form
+  document.getElementById('ce-name').value = '';
+  document.getElementById('ce-desc').value = '';
+  document.getElementById('ce-venue').value = '';
+  document.getElementById('ce-capacity').value = '';
+  document.getElementById('ce-category').value = 'General';
+}
+async function submitCreateEvent(){
+  const btn = document.getElementById('ce-submit-btn');
+  const name = document.getElementById('ce-name').value.trim();
+  const desc = document.getElementById('ce-desc').value.trim();
+  const venue = document.getElementById('ce-venue').value.trim();
+  const date = document.getElementById('ce-date').value;
+  const capacity = document.getElementById('ce-capacity').value;
+  const category = document.getElementById('ce-category').value;
+
+  if(!name){toast('Event name is required','error');return;}
+  if(!venue){toast('Venue is required','error');return;}
+  if(!date){toast('Date is required','error');return;}
+  if(!capacity || capacity < 1){toast('Valid capacity is required','error');return;}
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Creating...';
+
+  const {ok, data} = await api('/api/events/create', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: name,
+      description: desc,
+      venue: venue,
+      event_date: date,
+      capacity: parseInt(capacity),
+      category: category
+    })
+  });
+
+  btn.disabled = false;
+  btn.textContent = '✓ Create Event';
+
+  if(ok){
+    toast(data.message || 'Event created successfully!', 'success');
+    closeCreateEvent();
+    // Refresh events and analytics
+    await loadHomeEvents();
+    await loadAnalytics();
+  } else {
+    toast(data.error || 'Failed to create event', 'error');
+  }
+}
+
+async function deleteEvent(eventId, eventName){
+  if(!confirm(`Are you sure you want to delete "${eventName}"? This will soft-delete the event.`)) return;
+
+  const {ok, data} = await api(`/api/events/${eventId}`, {method: 'DELETE'});
+  if(ok){
+    toast(data.message || 'Event deleted', 'success');
+    await loadHomeEvents();
+    await loadAnalytics();
+  } else {
+    toast(data.error || 'Failed to delete event', 'error');
+  }
+}
+
+function editEvent(eventId){
+  const ev = STATE.events.find(e => e.id === eventId);
+  if(!ev) return;
+
+  // Pre-fill create modal with event data for editing
+  document.getElementById('ce-name').value = ev.name;
+  document.getElementById('ce-desc').value = ev.description || '';
+  document.getElementById('ce-venue').value = ev.venue;
+  document.getElementById('ce-date').value = ev.date !== 'TBD' ? ev.date : '';
+  document.getElementById('ce-capacity').value = ev.capacity;
+  document.getElementById('ce-category').value = ev.category;
+
+  // Change modal title and button
+  document.querySelector('.ce-modal-t').textContent = '✎ Edit Event';
+  document.getElementById('ce-submit-btn').textContent = '✓ Update Event';
+  document.getElementById('ce-submit-btn').onclick = () => submitEditEvent(eventId);
+
+  openCreateEvent();
+}
+
+async function submitEditEvent(eventId){
+  const btn = document.getElementById('ce-submit-btn');
+  const name = document.getElementById('ce-name').value.trim();
+  const desc = document.getElementById('ce-desc').value.trim();
+  const venue = document.getElementById('ce-venue').value.trim();
+  const date = document.getElementById('ce-date').value;
+  const capacity = document.getElementById('ce-capacity').value;
+  const category = document.getElementById('ce-category').value;
+
+  if(!name){toast('Event name is required','error');return;}
+  if(!venue){toast('Venue is required','error');return;}
+  if(!date){toast('Date is required','error');return;}
+  if(!capacity || capacity < 1){toast('Valid capacity is required','error');return;}
+
+  btn.disabled = true;
+  btn.textContent = '⏳ Updating...';
+
+  const {ok, data} = await api(`/api/events/${eventId}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      name: name,
+      description: desc,
+      venue: venue,
+      event_date: date,
+      capacity: parseInt(capacity),
+      category: category
+    })
+  });
+
+  btn.disabled = false;
+  btn.textContent = '✓ Update Event';
+
+  if(ok){
+    toast(data.message || 'Event updated successfully!', 'success');
+    closeCreateEvent();
+    // Reset modal
+    document.querySelector('.ce-modal-t').textContent = '➕ Create New Event';
+    document.getElementById('ce-submit-btn').textContent = '✓ Create Event';
+    document.getElementById('ce-submit-btn').onclick = submitCreateEvent;
+    await loadHomeEvents();
+    await loadAnalytics();
+  } else {
+    toast(data.error || 'Failed to update event', 'error');
+  }
+}
+
+// ── Boot ───────────────────────────────────────
+(async()=>{
+  await checkAuth();
+  loadHomeEvents();
+})();
+</script>
+</body>
+</html>
